@@ -1,0 +1,369 @@
+permissions.py sha256 before: 005bcaeba89b6575ce98d267332442bb6f3c776a2bca77cba493ea2e89f93382
+endpoints.py sha256 before: dd9f922bd905874f34fe61b2871f6bc986e7518f487568d9addb9aae1bd225d8
+=== PHASE A: 原样全量 pytest ===
+.....................................................................    [100%]
+69 passed in 0.28s
+PHASE A exit=0
+=== PHASE B1: 变异（site_editor 加 approve）跑 test_ac1 ===
+F.........                                                               [100%]
+=================================== FAILURES ===================================
+_______________________ test_editor_approve_returns_403 ________________________
+
+submitted = (<src.endpoints.SiteAdminAPI object at 0x70f6b225fda0>, <src.audit.AppConnection object at 0x70f6b2bee3c0>, <src.versions.VersionStore object at 0x70f6b225fd10>)
+
+    def test_editor_approve_returns_403(submitted):
+        api, conn, _store = submitted
+        before = conn.count()
+>       with pytest.raises(ForbiddenError) as exc:
+E       Failed: DID NOT RAISE ForbiddenError
+
+tests/test_ac1_editor_approve.py:19: Failed
+=========================== short test summary info ============================
+FAILED tests/test_ac1_editor_approve.py::test_editor_approve_returns_403 - Fa...
+1 failed, 9 passed in 0.32s
+PHASE B1 exit=1
+=== PHASE B2: 变异（删审计 append）跑 test_ac3 ===
+.FFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+_____________ test_each_write_adds_exactly_one_audit_row[approve] ______________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4a7f80>, <src.audit.AppConnection object at 0x73aefd5363c0>, <src.versions.VersionStore object at 0x73aefc4a7f20>)
+action = 'approve'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefd5363c0>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+______ test_each_write_adds_exactly_one_audit_row[configure_visit_slots] _______
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4ec7a0>, <src.audit.AppConnection object at 0x73aefc4ec260>, <src.versions.VersionStore object at 0x73aefc4ec4a0>)
+action = 'configure_visit_slots'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ec260>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+___________ test_each_write_adds_exactly_one_audit_row[create_draft] ___________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4ecfb0>, <src.audit.AppConnection object at 0x73aefc4ec140>, <src.versions.VersionStore object at 0x73aefc4ecd70>)
+action = 'create_draft'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ec140>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+______ test_each_write_adds_exactly_one_audit_row[handle_delete_request] _______
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4ed370>, <src.audit.AppConnection object at 0x73aefc4ec710>, <src.versions.VersionStore object at 0x73aefc4ed0a0>)
+action = 'handle_delete_request'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ec710>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+_____________ test_each_write_adds_exactly_one_audit_row[publish] ______________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4ed820>, <src.audit.AppConnection object at 0x73aefc4ec8f0>, <src.versions.VersionStore object at 0x73aefc4ed550>)
+action = 'publish'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ec8f0>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+______ test_each_write_adds_exactly_one_audit_row[publish_privacy_policy] ______
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4edfd0>, <src.audit.AppConnection object at 0x73aefc4ed0d0>, <src.versions.VersionStore object at 0x73aefc4edd90>)
+action = 'publish_privacy_policy'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ed0d0>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+______________ test_each_write_adds_exactly_one_audit_row[reject] ______________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4ee960>, <src.audit.AppConnection object at 0x73aefc4ed490>, <src.versions.VersionStore object at 0x73aefc4ee660>)
+action = 'reject'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ed490>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+_________ test_each_write_adds_exactly_one_audit_row[retry_lead_sync] __________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4ef560>, <src.audit.AppConnection object at 0x73aefc4ed9a0>, <src.versions.VersionStore object at 0x73aefc4ef0e0>)
+action = 'retry_lead_sync'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ed9a0>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+_____________ test_each_write_adds_exactly_one_audit_row[rollback] _____________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4ed460>, <src.audit.AppConnection object at 0x73aefc4ee1b0>, <src.versions.VersionStore object at 0x73aefc4efb00>)
+action = 'rollback'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ee1b0>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+__________ test_each_write_adds_exactly_one_audit_row[submit_review] ___________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4efd10>, <src.audit.AppConnection object at 0x73aefc4eeb40>, <src.versions.VersionStore object at 0x73aefc4efa10>)
+action = 'submit_review'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4eeb40>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+___________ test_each_write_adds_exactly_one_audit_row[upload_media] ___________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4ef260>, <src.audit.AppConnection object at 0x73aefc4ef110>, <src.versions.VersionStore object at 0x73aefc4ee120>)
+action = 'upload_media'
+
+    @pytest.mark.parametrize("action", sorted(WRITE_ACTIONS))
+    def test_each_write_adds_exactly_one_audit_row(api, action):
+        client, conn, _store = api
+        actor, kwargs = CALLS[action]
+        # 前置：版本类接口先建草稿（create_draft 本身也是被测接口之一，
+        # 此时它对 v-4001 的调用会先产生 1 行，计入 before）。
+        client.create_draft(EDITOR, "v-4001", "示例稿件标题")
+        client.create_draft(EDITOR, "v-4002", "示例稿件标题")
+        if action in ("approve", "publish", "rollback"):
+            client.submit_review(EDITOR, "v-4001")
+        if action == "reject":
+            client.submit_review(EDITOR, "v-4002")
+    
+        before = conn.count()
+        result = getattr(client, action)(actor, **kwargs)
+        assert result["status"] == 200
+>       assert conn.count() == before + 1
+E       assert 0 == (0 + 1)
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ef110>.count
+
+tests/test_ac3_audit_rows.py:53: AssertionError
+________________________ test_full_sequence_audit_count ________________________
+
+api = (<src.endpoints.SiteAdminAPI object at 0x73aefc4edc10>, <src.audit.AppConnection object at 0x73aefc4ece30>, <src.versions.VersionStore object at 0x73aefc4efa70>)
+
+    def test_full_sequence_audit_count(api):
+        client, conn, _store = api
+        client.create_draft(EDITOR, "v-5001", "示例稿件标题")
+        client.upload_media(EDITOR, "v-5001", "m-01")
+        client.submit_review(EDITOR, "v-5001")
+        _store.versions["v-5001"]["submitted_by"] = "u-reviewer-01"
+        client.approve(REVIEWER2, "v-5001")
+        client.publish(REVIEWER2, "v-5001")
+        client.rollback(REVIEWER2, "v-5001")
+        client.configure_visit_slots(ADMIN, ["09:00-10:00"])
+        client.retry_lead_sync(ADMIN, "lead-01")
+        client.handle_delete_request(ADMIN, "req-01")
+        client.publish_privacy_policy(ADMIN, "2026-01")
+>       assert conn.count() == 10
+E       assert 0 == 10
+E        +  where 0 = count()
+E        +    where count = <src.audit.AppConnection object at 0x73aefc4ece30>.count
+
+tests/test_ac3_audit_rows.py:74: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[approve]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[configure_visit_slots]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[create_draft]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[handle_delete_request]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[publish]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[publish_privacy_policy]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[reject]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[retry_lead_sync]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[rollback]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[submit_review]
+FAILED tests/test_ac3_audit_rows.py::test_each_write_adds_exactly_one_audit_row[upload_media]
+FAILED tests/test_ac3_audit_rows.py::test_full_sequence_audit_count - assert ...
+12 failed, 1 passed in 0.33s
+PHASE B2 exit=1
+=== PHASE C: 原样重跑全量 pytest ===
+.....................................................................    [100%]
+69 passed in 0.26s
+PHASE C exit=0
+permissions.py sha256 after: 005bcaeba89b6575ce98d267332442bb6f3c776a2bca77cba493ea2e89f93382
+endpoints.py sha256 after: dd9f922bd905874f34fe61b2871f6bc986e7518f487568d9addb9aae1bd225d8
+MUTATION CHECK: PASS
